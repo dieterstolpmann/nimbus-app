@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#14161a">
+<title>Nimbus – Download</title>
+<style>
+  :root { --bg:#14161a; --card:#1e2127; --text:#f2f2f2; --dim:#a9afb8; --accent:#f08a24; --accent-text:#1a1203; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--text); font:17px/1.5 system-ui, sans-serif;
+         display:flex; justify-content:center; padding:24px 16px; }
+  main { width:100%; max-width:440px; }
+  header { text-align:center; margin-bottom:20px; }
+  header img { width:112px; height:112px; border-radius:24px; }
+  h1 { margin:12px 0 2px; font-size:28px; }
+  .sub { color:var(--dim); margin:0; }
+  .card { background:var(--card); border-radius:16px; padding:18px; margin-bottom:16px; }
+  .meta { color:var(--dim); font-size:15px; margin:0 0 14px; }
+  .btn { display:block; width:100%; text-align:center; padding:16px; border-radius:12px; border:0;
+         background:var(--accent); color:var(--accent-text); font-size:19px; font-weight:700; text-decoration:none; }
+  .btn[aria-disabled="true"] { background:#3a3f48; color:var(--dim); pointer-events:none; }
+  .hinweis { color:var(--dim); font-size:15px; }
+  h2 { font-size:18px; margin:0 0 8px; }
+  ol { margin:0; padding-left:22px; }
+  li { margin-bottom:6px; }
+  .vorab { display:inline-block; font-size:13px; background:#3a2a10; color:var(--accent); padding:1px 8px; border-radius:99px; margin-left:6px; }
+  footer { text-align:center; color:var(--dim); font-size:13px; }
+  footer a { color:var(--dim); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <img src="icon.png" alt="Nimbus-Symbol">
+    <h1>Nimbus</h1>
+    <p class="sub">Die Wetter-App für Android</p>
+  </header>
+
+  <section class="card">
+    <p class="meta" id="meta">Suche neueste Version …</p>
+    <a class="btn" id="dl" href="#" aria-disabled="true">Nimbus herunterladen</a>
+    <p class="hinweis" id="hinweis"></p>
+  </section>
+
+  <section class="card">
+    <h2>So installierst du die App</h2>
+    <ol>
+      <li>Auf den Button tippen, die Datei wird geladen.</li>
+      <li>Die geladene Datei antippen (steht oben in den Benachrichtigungen oder im Ordner „Downloads“).</li>
+      <li>Android fragt, ob dieser Quelle (z. B. dem Browser) das Installieren erlaubt ist. Mit „Einstellungen“ → Schalter an → zurück.</li>
+      <li>Auf „Installieren“ tippen. Fertig.</li>
+    </ol>
+    <p class="hinweis" style="margin-top:10px">Die Meldung „unbekannte App“ ist normal, weil Nimbus nicht über den Play Store kommt. Ein Update installierst du genauso, die Daten bleiben erhalten.</p>
+  </section>
+
+  <footer>Die Web-Version <a href="https://dieterstolpmann.github.io/wetter-app/">Cirrus</a> funktioniert ohne Installation.</footer>
+</main>
+
+<script>
+(function () {
+  var REPO = 'dieterstolpmann/nimbus-app';
+  var meta = document.getElementById('meta');
+  var dl = document.getElementById('dl');
+  var hinweis = document.getElementById('hinweis');
+
+  function mb(bytes) { return (bytes / 1048576).toFixed(1).replace('.', ',') + ' MB'; }
+
+  function keineApk(text) {
+    meta.textContent = text;
+    dl.setAttribute('aria-disabled', 'true');
+    dl.textContent = 'Noch nicht verfügbar';
+  }
+
+  fetch('https://api.github.com/repos/' + REPO + '/releases?per_page=10', { headers: { Accept: 'application/vnd.github+json' } })
+    .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then(function (releases) {
+      var treffer = null, apk = null;
+      for (var i = 0; i < releases.length && !apk; i++) {
+        if (releases[i].draft) continue;
+        var a = (releases[i].assets || []).filter(function (x) { return /\.apk$/i.test(x.name); })[0];
+        if (a) { treffer = releases[i]; apk = a; }
+      }
+      if (!apk) { keineApk('Es gibt noch keine fertige App-Datei.'); return; }
+
+      var datum = new Date(apk.updated_at || treffer.published_at).toLocaleDateString('de-DE');
+      var version = (treffer.name || treffer.tag_name || '').replace(/^v/i, '');
+      meta.textContent = '';
+      meta.appendChild(document.createTextNode('Version ' + version + ' · ' + mb(apk.size) + ' · ' + datum));
+      if (treffer.prerelease) {
+        var s = document.createElement('span'); s.className = 'vorab'; s.textContent = 'Vorabversion';
+        meta.appendChild(s);
+      }
+      dl.href = apk.browser_download_url;
+      dl.setAttribute('download', apk.name);
+      dl.removeAttribute('aria-disabled');
+      dl.textContent = 'Nimbus herunterladen';
+    })
+    .catch(function () {
+      keineApk('Die neueste Version konnte gerade nicht abgefragt werden.');
+      hinweis.textContent = 'Bitte Internetverbindung prüfen und die Seite neu laden.';
+    });
+})();
+</script>
+</body>
+</html>
