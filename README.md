@@ -1,4 +1,4 @@
-# Nimbus – Download-Seite · Download page
+# CAVEsky Nimbus – Download-Seite · Download page
 
 🇬🇧 **Nimbus** is the Android version of the [Cirrus](https://github.com/dieterstolpmann/wetter-app) weather web app (no account, no ads, no tracking). This repo only holds the small download page and the APK files under **Releases**.
 **Download:** https://dieterstolpmann.github.io/nimbus-app/
